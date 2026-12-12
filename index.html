@@ -271,6 +271,25 @@
       line-height: 1.35;
     }
 
+    .flag-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      line-height: 1;
+    }
+
+    .flag-box svg {
+      display: block;
+      border-radius: 2px;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22);
+    }
+
+    .flag-globe {
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+
     .flag-emoji {
       font-size: 0.95rem;
       line-height: 1;
@@ -1664,12 +1683,25 @@
       return chronoRows.reverse();
     }
 
+    function renderFlagSvg(flag) {
+      if (flag === "🇯🇵") {
+        return `<span class="flag-box" title="日本" aria-label="日本"><svg viewBox="0 0 24 16" width="20" height="14" role="img"><rect width="24" height="16" rx="2" fill="#ffffff"/><circle cx="12" cy="8" r="4.5" fill="#bc002d"/></svg></span>`;
+      }
+      if (flag === "🇨🇳") {
+        return `<span class="flag-box" title="中華圏" aria-label="中華圏"><svg viewBox="0 0 24 16" width="20" height="14" role="img"><rect width="24" height="16" rx="2" fill="#de2910"/><polygon points="5,3 6.1,6.2 3.3,4.2 6.7,4.2 3.9,6.2" fill="#ffde00"/><circle cx="9.5" cy="2.6" r="0.7" fill="#ffde00"/><circle cx="10.8" cy="4.2" r="0.7" fill="#ffde00"/><circle cx="10.8" cy="6.2" r="0.7" fill="#ffde00"/><circle cx="9.5" cy="7.8" r="0.7" fill="#ffde00"/></svg></span>`;
+      }
+      if (flag === "🇰🇷") {
+        return `<span class="flag-box" title="韓国" aria-label="韓国"><svg viewBox="0 0 24 16" width="20" height="14" role="img"><rect width="24" height="16" rx="2" fill="#ffffff"/><circle cx="12" cy="8" r="4" fill="#cd2e3a"/><path d="M8 8a4 4 0 0 0 8 0 2 2 0 0 1-4 0 2 2 0 0 0-4 0z" fill="#0047a0"/></svg></span>`;
+      }
+      return `<span class="flag-box flag-globe" title="その他・英語圏" aria-label="その他">🌐</span>`;
+    }
+
     function renderTeamHeader(team) {
       return `
         <th>
           <div class="rank-flag-row">
             <span class="rank-badge">#${team.rank}</span>
-            <span class="flag-emoji" aria-label="国籍">${team.flag}</span>
+            ${renderFlagSvg(team.flag)}
           </div>
           <div class="team-name">${escapeHtml(team.name)}</div>
           <div class="r5-info">R5: ${escapeHtml(team.r5Name)}</div>
