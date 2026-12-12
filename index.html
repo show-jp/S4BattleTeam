@@ -365,3 +365,1251 @@
       .cell-count {
         font-size: 0.68rem;
       }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="page-header">
+      <h1 class="page-title">S4 バトルチーム 時系列推移</h1>
+      <div class="page-subtitle">2026/12/12 01:08 〜 14:46 | 最新総戦力順（全13チーム）</div>
+      <div class="page-note">※各セル：総戦力 / チーム人数・国旗判定：説明文言語 → チーム名（日・韓・中順）・R5個人戦力は最新確認値</div>
+    </header>
+
+    <section class="controls-panel" aria-label="表示コントロール">
+      <div class="controls-row">
+        <div class="btn-group" role="group" aria-label="表示モード">
+          <button type="button" class="btn active" id="mode-grouped">4チーム分割（1/4〜4/4）</button>
+          <button type="button" class="btn" id="mode-all">全13チーム一覧</button>
+        </div>
+        <div class="btn-group" role="group" aria-label="行フィルター">
+          <button type="button" class="btn active" id="filter-changed">変動行のみ表示</button>
+          <button type="button" class="btn" id="filter-all">全確認時刻を表示</button>
+        </div>
+      </div>
+
+      <div class="btn-group" id="group-tabs" role="group" aria-label="グループ絞り込み">
+        <button type="button" class="btn active" data-group="all">すべて表示</button>
+        <button type="button" class="btn" data-group="1">第1グループ（1〜4位）</button>
+        <button type="button" class="btn" data-group="2">第2グループ（5〜8位）</button>
+        <button type="button" class="btn" data-group="3">第3グループ（9〜12位）</button>
+        <button type="button" class="btn" data-group="4">第4グループ（13位）</button>
+      </div>
+
+      <div class="stats-strip" id="stats-strip"></div>
+    </section>
+
+    <main class="cards-grid grouped-layout" id="app-content"></main>
+  </div>
+
+  <script>
+    const TEAMS = [
+      {
+            "rank": 1,
+            "flag": "🇨🇳",
+            "name": "龍華科大幫",
+            "r5Name": "霹靂阿聲",
+            "r5Power": "104.98M",
+            "latestTotal": "5.05B",
+            "latestCount": "19/50"
+      },
+      {
+            "rank": 2,
+            "flag": "🇯🇵",
+            "name": "どんこ船",
+            "r5Name": "Yuuking",
+            "r5Power": "1.32B",
+            "latestTotal": "4.04B",
+            "latestCount": "7/50"
+      },
+      {
+            "rank": 3,
+            "flag": "🇯🇵",
+            "name": "猫飯店",
+            "r5Name": "雪姫依",
+            "r5Power": "210.74M",
+            "latestTotal": "3.88B",
+            "latestCount": "26/50"
+      },
+      {
+            "rank": 4,
+            "flag": "🇨🇳",
+            "name": "米奇妙妙屋",
+            "r5Name": "秘境傳說",
+            "r5Power": "198.03M",
+            "latestTotal": "3.33B",
+            "latestCount": "14/50"
+      },
+      {
+            "rank": 5,
+            "flag": "🇯🇵",
+            "name": "ねこぴんち",
+            "r5Name": "モリピー",
+            "r5Power": "208.65M",
+            "latestTotal": "3.23B",
+            "latestCount": "24/50"
+      },
+      {
+            "rank": 6,
+            "flag": "🇯🇵",
+            "name": "Xepher",
+            "r5Name": "ゆあさん",
+            "r5Power": "214.14M",
+            "latestTotal": "3.13B",
+            "latestCount": "29/50"
+      },
+      {
+            "rank": 7,
+            "flag": "🇯🇵",
+            "name": "まつたけ🍄4th",
+            "r5Name": "RUST🍄茸",
+            "r5Power": "919.38M",
+            "latestTotal": "2.84B",
+            "latestCount": "9/50"
+      },
+      {
+            "rank": 8,
+            "flag": "🇨🇳",
+            "name": "貪得吳彥祖",
+            "r5Name": "(記号名)",
+            "r5Power": "821.97M",
+            "latestTotal": "821.97M",
+            "latestCount": "1/50"
+      },
+      {
+            "rank": 9,
+            "flag": "🇯🇵",
+            "name": "私たちの家族",
+            "r5Name": "Myochan",
+            "r5Power": "54.41M",
+            "latestTotal": "758.16M",
+            "latestCount": "20/50"
+      },
+      {
+            "rank": 10,
+            "flag": "🇯🇵",
+            "name": "はらぺこあお虫",
+            "r5Name": "なうなう",
+            "r5Power": "463.73M",
+            "latestTotal": "463.73M",
+            "latestCount": "1/50"
+      },
+      {
+            "rank": 11,
+            "flag": "🇯🇵",
+            "name": "遊覧船",
+            "r5Name": "Cloud777",
+            "r5Power": "161.05M",
+            "latestTotal": "257.31M",
+            "latestCount": "2/50"
+      },
+      {
+            "rank": 12,
+            "flag": "🇨🇳",
+            "name": "火雞",
+            "r5Name": "系桶給我火雞好嗎",
+            "r5Power": "254.77M",
+            "latestTotal": "254.77M",
+            "latestCount": "1/50"
+      },
+      {
+            "rank": 13,
+            "flag": "🌐",
+            "name": "saikouz",
+            "r5Name": "aky7",
+            "r5Power": "233.26M",
+            "latestTotal": "233.26M",
+            "latestCount": "1/50"
+      }
+];
+
+    const TIMELINE = [
+      {
+            "time": "01:08",
+            "cells": {
+                  "1": [
+                        "3.10B",
+                        "11/50"
+                  ],
+                  "3": [
+                        "1.50B",
+                        "7/50"
+                  ]
+            }
+      },
+      {
+            "time": "02:01",
+            "cells": {
+                  "1": [
+                        "4.17B",
+                        "15/50"
+                  ],
+                  "3": [
+                        "1.98B",
+                        "13/50"
+                  ],
+                  "4": [
+                        "1.98B",
+                        "8/50"
+                  ],
+                  "9": [
+                        "75.44M",
+                        "2/50"
+                  ]
+            }
+      },
+      {
+            "time": "02:09",
+            "cells": {
+                  "1": [
+                        "4.17B",
+                        "15/50"
+                  ],
+                  "3": [
+                        "1.98B",
+                        "13/50"
+                  ],
+                  "4": [
+                        "1.98B",
+                        "8/50"
+                  ],
+                  "9": [
+                        "170.91M",
+                        "4/50"
+                  ]
+            }
+      },
+      {
+            "time": "02:43-44",
+            "cells": {
+                  "1": [
+                        "4.55B",
+                        "16/50"
+                  ],
+                  "3": [
+                        "2.31B",
+                        "16/50"
+                  ],
+                  "4": [
+                        "1.98B",
+                        "8/50"
+                  ],
+                  "9": [
+                        "228.31M",
+                        "7/50"
+                  ],
+                  "11": [
+                        "154.34M",
+                        "1/50"
+                  ]
+            }
+      },
+      {
+            "time": "03:17-18",
+            "cells": {
+                  "1": [
+                        "4.65B",
+                        "17/50"
+                  ],
+                  "3": [
+                        "2.31B",
+                        "16/50"
+                  ],
+                  "4": [
+                        "1.98B",
+                        "8/50"
+                  ],
+                  "8": [
+                        "821.97M",
+                        "1/50"
+                  ],
+                  "9": [
+                        "382.20M",
+                        "9/50"
+                  ],
+                  "11": [
+                        "154.39M",
+                        "1/50"
+                  ]
+            }
+      },
+      {
+            "time": "03:51",
+            "cells": {
+                  "1": [
+                        "4.65B",
+                        "17/50"
+                  ],
+                  "3": [
+                        "2.31B",
+                        "16/50"
+                  ],
+                  "4": [
+                        "1.98B",
+                        "8/50"
+                  ],
+                  "8": [
+                        "821.97M",
+                        "1/50"
+                  ],
+                  "9": [
+                        "382.20M",
+                        "9/50"
+                  ],
+                  "11": [
+                        "154.39M",
+                        "1/50"
+                  ]
+            }
+      },
+      {
+            "time": "04:59-05:00",
+            "cells": {
+                  "1": [
+                        "4.65B",
+                        "17/50"
+                  ],
+                  "3": [
+                        "2.31B",
+                        "16/50"
+                  ],
+                  "4": [
+                        "1.98B",
+                        "8/50"
+                  ],
+                  "8": [
+                        "821.97M",
+                        "1/50"
+                  ],
+                  "9": [
+                        "397.60M",
+                        "10/50"
+                  ],
+                  "12": [
+                        "254.77M",
+                        "1/50"
+                  ]
+            }
+      },
+      {
+            "time": "05:33",
+            "cells": {
+                  "1": [
+                        "4.65B",
+                        "17/50"
+                  ],
+                  "3": [
+                        "2.31B",
+                        "16/50"
+                  ],
+                  "4": [
+                        "1.98B",
+                        "8/50"
+                  ],
+                  "8": [
+                        "821.97M",
+                        "1/50"
+                  ],
+                  "9": [
+                        "431.47M",
+                        "11/50"
+                  ],
+                  "11": [
+                        "154.39M",
+                        "1/50"
+                  ],
+                  "12": [
+                        "254.77M",
+                        "1/50"
+                  ]
+            }
+      },
+      {
+            "time": "06:07",
+            "cells": {
+                  "3": [
+                        "2.31B",
+                        "16/50"
+                  ],
+                  "4": [
+                        "1.98B",
+                        "8/50"
+                  ],
+                  "8": [
+                        "821.97M",
+                        "1/50"
+                  ],
+                  "9": [
+                        "431.47M",
+                        "11/50"
+                  ]
+            }
+      },
+      {
+            "time": "06:41",
+            "cells": {
+                  "1": [
+                        "4.66B",
+                        "17/50"
+                  ],
+                  "3": [
+                        "2.31B",
+                        "16/50"
+                  ],
+                  "4": [
+                        "1.98B",
+                        "8/50"
+                  ],
+                  "8": [
+                        "821.97M",
+                        "1/50"
+                  ],
+                  "9": [
+                        "452.79M",
+                        "13/50"
+                  ],
+                  "11": [
+                        "154.39M",
+                        "1/50"
+                  ],
+                  "12": [
+                        "254.77M",
+                        "1/50"
+                  ]
+            }
+      },
+      {
+            "time": "07:15",
+            "cells": {
+                  "1": [
+                        "4.66B",
+                        "17/50"
+                  ],
+                  "3": [
+                        "2.31B",
+                        "16/50"
+                  ],
+                  "4": [
+                        "1.98B",
+                        "8/50"
+                  ],
+                  "5": [
+                        "774.28M",
+                        "4/50"
+                  ],
+                  "8": [
+                        "821.97M",
+                        "1/50"
+                  ],
+                  "9": [
+                        "452.79M",
+                        "13/50"
+                  ],
+                  "12": [
+                        "254.77M",
+                        "1/50"
+                  ]
+            }
+      },
+      {
+            "time": "07:49",
+            "cells": {
+                  "1": [
+                        "4.66B",
+                        "17/50"
+                  ],
+                  "3": [
+                        "2.31B",
+                        "16/50"
+                  ],
+                  "4": [
+                        "1.98B",
+                        "8/50"
+                  ],
+                  "5": [
+                        "1.39B",
+                        "9/50"
+                  ],
+                  "7": [
+                        "917.57M",
+                        "1/50"
+                  ],
+                  "8": [
+                        "821.97M",
+                        "1/50"
+                  ],
+                  "9": [
+                        "498.08M",
+                        "15/50"
+                  ]
+            }
+      },
+      {
+            "time": "08:23",
+            "cells": {
+                  "1": [
+                        "4.66B",
+                        "17/50"
+                  ],
+                  "3": [
+                        "2.31B",
+                        "16/50"
+                  ],
+                  "4": [
+                        "1.98B",
+                        "8/50"
+                  ],
+                  "5": [
+                        "2.08B",
+                        "11/50"
+                  ],
+                  "7": [
+                        "918.62M",
+                        "1/50"
+                  ]
+            }
+      },
+      {
+            "time": "08:57",
+            "cells": {
+                  "1": [
+                        "4.99B",
+                        "18/50"
+                  ],
+                  "3": [
+                        "2.31B",
+                        "16/50"
+                  ],
+                  "4": [
+                        "1.98B",
+                        "8/50"
+                  ],
+                  "5": [
+                        "2.28B",
+                        "13/50"
+                  ],
+                  "7": [
+                        "1.18B",
+                        "3/50"
+                  ],
+                  "8": [
+                        "821.97M",
+                        "1/50"
+                  ]
+            }
+      },
+      {
+            "time": "09:31",
+            "cells": {
+                  "1": [
+                        "5.04B",
+                        "19/50"
+                  ],
+                  "3": [
+                        "2.31B",
+                        "16/50"
+                  ],
+                  "4": [
+                        "2.30B",
+                        "9/50"
+                  ],
+                  "5": [
+                        "2.33B",
+                        "15/50"
+                  ]
+            }
+      },
+      {
+            "time": "10:52-53",
+            "cells": {
+                  "1": [
+                        "5.05B",
+                        "19/50"
+                  ],
+                  "3": [
+                        "2.31B",
+                        "16/50"
+                  ],
+                  "4": [
+                        "2.60B",
+                        "10/50"
+                  ],
+                  "6": [
+                        "1.88B",
+                        "17/50"
+                  ],
+                  "5": [
+                        "2.33B",
+                        "15/50"
+                  ],
+                  "7": [
+                        "1.18B",
+                        "3/50"
+                  ],
+                  "8": [
+                        "821.97M",
+                        "1/50"
+                  ],
+                  "9": [
+                        "600.71M",
+                        "18/50"
+                  ],
+                  "11": [
+                        "257.31M",
+                        "2/50"
+                  ],
+                  "12": [
+                        "254.77M",
+                        "1/50"
+                  ],
+                  "13": [
+                        "233.26M",
+                        "1/50"
+                  ]
+            }
+      },
+      {
+            "time": "11:45-46",
+            "cells": {
+                  "1": [
+                        "5.05B",
+                        "19/50"
+                  ],
+                  "3": [
+                        "2.31B",
+                        "16/50"
+                  ],
+                  "4": [
+                        "3.26B",
+                        "13/50"
+                  ],
+                  "6": [
+                        "2.69B",
+                        "23/50"
+                  ],
+                  "5": [
+                        "2.37B",
+                        "16/50"
+                  ],
+                  "7": [
+                        "1.18B",
+                        "3/50"
+                  ],
+                  "8": [
+                        "821.97M",
+                        "1/50"
+                  ],
+                  "9": [
+                        "683.25M",
+                        "18/50"
+                  ],
+                  "11": [
+                        "257.31M",
+                        "2/50"
+                  ],
+                  "12": [
+                        "254.77M",
+                        "1/50"
+                  ],
+                  "13": [
+                        "233.26M",
+                        "1/50"
+                  ]
+            }
+      },
+      {
+            "time": "12:13-29",
+            "cells": {
+                  "1": [
+                        "5.05B",
+                        "19/50"
+                  ],
+                  "3": [
+                        "3.71B",
+                        "25/50"
+                  ],
+                  "4": [
+                        "3.26B",
+                        "13/50"
+                  ],
+                  "6": [
+                        "2.75B",
+                        "25/50"
+                  ],
+                  "5": [
+                        "2.57B",
+                        "19/50"
+                  ],
+                  "7": [
+                        "1.18B",
+                        "3/50"
+                  ],
+                  "2": [
+                        "1.68B",
+                        "2/50"
+                  ],
+                  "8": [
+                        "821.97M",
+                        "1/50"
+                  ],
+                  "9": [
+                        "683.25M",
+                        "18/50"
+                  ]
+            }
+      },
+      {
+            "time": "12:42-57",
+            "cells": {
+                  "1": [
+                        "5.05B",
+                        "19/50"
+                  ],
+                  "3": [
+                        "3.71B",
+                        "25/50"
+                  ],
+                  "4": [
+                        "3.26B",
+                        "13/50"
+                  ],
+                  "6": [
+                        "2.75B",
+                        "25/50"
+                  ],
+                  "5": [
+                        "2.57B",
+                        "19/50"
+                  ],
+                  "7": [
+                        "1.18B",
+                        "3/50"
+                  ],
+                  "2": [
+                        "1.68B",
+                        "2/50"
+                  ],
+                  "8": [
+                        "821.97M",
+                        "1/50"
+                  ],
+                  "9": [
+                        "731.50M",
+                        "19/50"
+                  ],
+                  "10": [
+                        "463.73M",
+                        "1/50"
+                  ]
+            }
+      },
+      {
+            "time": "13:11-12",
+            "cells": {
+                  "1": [
+                        "5.05B",
+                        "19/50"
+                  ],
+                  "3": [
+                        "3.71B",
+                        "25/50"
+                  ],
+                  "4": [
+                        "3.26B",
+                        "13/50"
+                  ],
+                  "6": [
+                        "2.97B",
+                        "28/50"
+                  ],
+                  "5": [
+                        "2.57B",
+                        "19/50"
+                  ],
+                  "7": [
+                        "1.18B",
+                        "3/50"
+                  ],
+                  "2": [
+                        "1.68B",
+                        "2/50"
+                  ],
+                  "8": [
+                        "821.97M",
+                        "1/50"
+                  ],
+                  "9": [
+                        "731.50M",
+                        "19/50"
+                  ],
+                  "10": [
+                        "463.73M",
+                        "1/50"
+                  ]
+            }
+      },
+      {
+            "time": "13:25-26",
+            "cells": {
+                  "1": [
+                        "5.05B",
+                        "19/50"
+                  ],
+                  "3": [
+                        "3.88B",
+                        "26/50"
+                  ],
+                  "4": [
+                        "3.26B",
+                        "13/50"
+                  ],
+                  "6": [
+                        "3.11B",
+                        "29/50"
+                  ],
+                  "5": [
+                        "2.57B",
+                        "19/50"
+                  ],
+                  "7": [
+                        "1.18B",
+                        "3/50"
+                  ],
+                  "2": [
+                        "1.68B",
+                        "2/50"
+                  ],
+                  "8": [
+                        "821.97M",
+                        "1/50"
+                  ]
+            }
+      },
+      {
+            "time": "13:39-40",
+            "cells": {
+                  "1": [
+                        "5.05B",
+                        "19/50"
+                  ],
+                  "3": [
+                        "3.88B",
+                        "26/50"
+                  ],
+                  "4": [
+                        "3.26B",
+                        "13/50"
+                  ],
+                  "6": [
+                        "3.12B",
+                        "29/50"
+                  ],
+                  "5": [
+                        "2.86B",
+                        "21/50"
+                  ],
+                  "7": [
+                        "2.70B",
+                        "8/50"
+                  ],
+                  "2": [
+                        "1.68B",
+                        "2/50"
+                  ],
+                  "8": [
+                        "821.97M",
+                        "1/50"
+                  ]
+            }
+      },
+      {
+            "time": "14:30-31",
+            "cells": {
+                  "2": [
+                        "3.59B",
+                        "5/50"
+                  ],
+                  "4": [
+                        "3.26B",
+                        "13/50"
+                  ],
+                  "5": [
+                        "3.23B",
+                        "24/50"
+                  ],
+                  "6": [
+                        "3.13B",
+                        "29/50"
+                  ],
+                  "7": [
+                        "2.84B",
+                        "9/50"
+                  ],
+                  "8": [
+                        "821.97M",
+                        "1/50"
+                  ],
+                  "9": [
+                        "758.16M",
+                        "20/50"
+                  ],
+                  "10": [
+                        "463.73M",
+                        "1/50"
+                  ],
+                  "11": [
+                        "257.31M",
+                        "2/50"
+                  ],
+                  "12": [
+                        "254.77M",
+                        "1/50"
+                  ],
+                  "13": [
+                        "233.26M",
+                        "1/50"
+                  ]
+            }
+      },
+      {
+            "time": "14:45-46",
+            "cells": {
+                  "1": [
+                        "5.05B",
+                        "19/50"
+                  ],
+                  "2": [
+                        "4.04B",
+                        "7/50"
+                  ],
+                  "3": [
+                        "3.88B",
+                        "26/50"
+                  ],
+                  "4": [
+                        "3.33B",
+                        "14/50"
+                  ],
+                  "5": [
+                        "3.23B",
+                        "24/50"
+                  ],
+                  "6": [
+                        "3.13B",
+                        "29/50"
+                  ],
+                  "7": [
+                        "2.84B",
+                        "9/50"
+                  ],
+                  "8": [
+                        "821.97M",
+                        "1/50"
+                  ],
+                  "9": [
+                        "758.16M",
+                        "20/50"
+                  ],
+                  "10": [
+                        "463.73M",
+                        "1/50"
+                  ],
+                  "11": [
+                        "257.31M",
+                        "2/50"
+                  ],
+                  "12": [
+                        "254.77M",
+                        "1/50"
+                  ],
+                  "13": [
+                        "233.26M",
+                        "1/50"
+                  ]
+            }
+      }
+];
+
+    const state = {
+      mode: "grouped",
+      onlyChanged: true,
+      selectedGroup: "all"
+    };
+
+    function getGroups() {
+      const groups = [];
+      for (let i = 0; i < TEAMS.length; i += 4) {
+        const slice = TEAMS.slice(i, i + 4);
+        const index = Math.floor(i / 4) + 1;
+        const totalGroups = Math.ceil(TEAMS.length / 4);
+        const minRank = slice[0].rank;
+        const maxRank = slice[slice.length - 1].rank;
+        const rangeLabel = minRank === maxRank ? `${minRank}位` : `${minRank}〜${maxRank}位`;
+        groups.push({
+          index,
+          totalGroups,
+          label: `第${index}グループ（${rangeLabel}）`,
+          shortLabel: `(${index}/${totalGroups})`,
+          teams: slice
+        });
+      }
+      return groups;
+    }
+
+    function buildRowsForTeams(groupTeams, onlyChanged) {
+      let prevKnownByRank = {};
+      const rows = [];
+
+      for (const entry of TIMELINE) {
+        let rowHasChange = false;
+        const cellViewMap = {};
+
+        for (const team of groupTeams) {
+          const raw = entry.cells[team.rank] || null;
+          if (!raw) {
+            cellViewMap[team.rank] = {
+              state: "dash",
+              power: "—",
+              count: ""
+            };
+            continue;
+          }
+
+          const [power, count] = raw;
+          const prev = prevKnownByRank[team.rank];
+          let isChanged = false;
+
+          if (!prev) {
+            isChanged = true;
+          } else if (prev.power !== power || prev.count !== count) {
+            isChanged = true;
+          }
+
+          if (isChanged) {
+            rowHasChange = true;
+          }
+
+          prevKnownByRank[team.rank] = { power, count };
+          cellViewMap[team.rank] = {
+            state: "value",
+            power,
+            count,
+            changed: isChanged
+          };
+        }
+
+        if (!onlyChanged || rowHasChange) {
+          rows.push({
+            time: entry.time,
+            cells: cellViewMap
+          });
+        }
+      }
+
+      return rows;
+    }
+
+    function renderTeamHeader(team) {
+      return `
+        <th>
+          <div class="rank-flag-row">
+            <span class="rank-badge">#${team.rank}</span>
+            <span class="flag-emoji" aria-label="国籍">${team.flag}</span>
+          </div>
+          <div class="team-name">${escapeHtml(team.name)}</div>
+          <div class="r5-info">R5: ${escapeHtml(team.r5Name)}</div>
+          <div class="r5-power">R5戦力: ${escapeHtml(team.r5Power)}</div>
+        </th>
+      `;
+    }
+
+    function renderEmptyHeader() {
+      return `<th class="empty-header">—</th>`;
+    }
+
+    function renderDataCell(cell) {
+      if (!cell || cell.state === "dash") {
+        return `<td><span class="cell-dash">—</span></td>`;
+      }
+      const cls = cell.changed ? "cell-power changed" : "cell-power";
+      return `
+        <td>
+          <div class="${cls}">${escapeHtml(cell.power)}</div>
+          <div class="cell-count">${escapeHtml(cell.count)}</div>
+        </td>
+      `;
+    }
+
+    function renderGroupCard(group) {
+      const rows = buildRowsForTeams(group.teams, state.onlyChanged);
+      const paddedTeams = [...group.teams];
+      while (paddedTeams.length < 4) {
+        paddedTeams.push(null);
+      }
+
+      const headersHtml = paddedTeams
+        .map((t) => (t ? renderTeamHeader(t) : renderEmptyHeader()))
+        .join("");
+
+      const bodyHtml = rows
+        .map((row) => {
+          const tds = paddedTeams
+            .map((t) => (t ? renderDataCell(row.cells[t.rank]) : `<td><span class="cell-dash">—</span></td>`))
+            .join("");
+          return `
+            <tr>
+              <td class="time-col">${escapeHtml(row.time)}</td>
+              ${tds}
+            </tr>
+          `;
+        })
+        .join("");
+
+      const filterText = state.onlyChanged ? "変動行のみ表示" : "全確認時刻を表示";
+
+      return `
+        <article class="table-card">
+          <div class="card-banner">
+            <span class="card-banner-title">バトルチーム 時系列推移 ${group.shortLabel}</span>
+            <span class="card-banner-meta">${group.label}・最新総戦力順</span>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th class="time-col">確認時刻</th>
+                  ${headersHtml}
+                </tr>
+              </thead>
+              <tbody>
+                ${bodyHtml || `<tr><td class="time-col">—</td><td colspan="4" class="cell-dash">表示対象データがありません</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+          <div class="card-footer">最新総戦力順 | ${group.label} / 全${group.totalGroups}分割・${filterText}</div>
+        </article>
+      `;
+    }
+
+    function renderAllTeamsCard() {
+      const rows = buildRowsForTeams(TEAMS, state.onlyChanged);
+      const headersHtml = TEAMS.map((t) => renderTeamHeader(t)).join("");
+      const bodyHtml = rows
+        .map((row) => {
+          const tds = TEAMS.map((t) => renderDataCell(row.cells[t.rank])).join("");
+          return `
+            <tr>
+              <td class="time-col">${escapeHtml(row.time)}</td>
+              ${tds}
+            </tr>
+          `;
+        })
+        .join("");
+
+      const filterText = state.onlyChanged ? "変動行のみ表示" : "全確認時刻を表示";
+
+      return `
+        <article class="table-card">
+          <div class="card-banner">
+            <span class="card-banner-title">バトルチーム 時系列推移（全13チーム一覧）</span>
+            <span class="card-banner-meta">左端の時刻列固定・横スクロール対応</span>
+          </div>
+          <div class="table-scroll">
+            <table class="full-table">
+              <thead>
+                <tr>
+                  <th class="time-col">確認時刻</th>
+                  ${headersHtml}
+                </tr>
+              </thead>
+              <tbody>
+                ${bodyHtml}
+              </tbody>
+            </table>
+          </div>
+          <div class="card-footer">最新総戦力順 | 全13チーム（1〜13位）・${filterText}</div>
+        </article>
+      `;
+    }
+
+    function renderStats() {
+      const statsEl = document.getElementById("stats-strip");
+      const allChangedCount = buildRowsForTeams(TEAMS, true).length;
+      statsEl.innerHTML = `
+        <span>登録チーム: <strong>${TEAMS.length}チーム</strong></span>
+        <span>確認時間帯: <strong>${TIMELINE.length}枠</strong></span>
+        <span>全体変動枠: <strong>${allChangedCount}枠</strong></span>
+        <span>1位: <strong>🇨🇳 龍華科大幫 (5.05B)</strong></span>
+      `;
+    }
+
+    function render() {
+      const appEl = document.getElementById("app-content");
+      const tabsEl = document.getElementById("group-tabs");
+
+      document.getElementById("mode-grouped").classList.toggle("active", state.mode === "grouped");
+      document.getElementById("mode-all").classList.toggle("active", state.mode === "all");
+      document.getElementById("filter-changed").classList.toggle("active", state.onlyChanged);
+      document.getElementById("filter-all").classList.toggle("active", !state.onlyChanged);
+
+      tabsEl.style.display = state.mode === "grouped" ? "flex" : "none";
+      tabsEl.querySelectorAll("button").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.group === state.selectedGroup);
+      });
+
+      renderStats();
+
+      if (state.mode === "all") {
+        appEl.className = "cards-grid";
+        appEl.innerHTML = renderAllTeamsCard();
+        return;
+      }
+
+      const groups = getGroups().filter((g) => {
+        if (state.selectedGroup === "all") return true;
+        return String(g.index) === state.selectedGroup;
+      });
+
+      appEl.className = groups.length === 1 ? "cards-grid" : "cards-grid grouped-layout";
+      appEl.innerHTML = groups.map((g) => renderGroupCard(g)).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    document.getElementById("mode-grouped").addEventListener("click", () => {
+      state.mode = "grouped";
+      render();
+    });
+
+    document.getElementById("mode-all").addEventListener("click", () => {
+      state.mode = "all";
+      render();
+    });
+
+    document.getElementById("filter-changed").addEventListener("click", () => {
+      state.onlyChanged = true;
+      render();
+    });
+
+    document.getElementById("filter-all").addEventListener("click", () => {
+      state.onlyChanged = false;
+      render();
+    });
+
+    document.getElementById("group-tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-group]");
+      if (!btn) return;
+      state.selectedGroup = btn.dataset.group;
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
