@@ -868,7 +868,7 @@
 
     function buildRowsForTeams(groupTeams, onlyChanged) {
       let prevKnownByRank = {};
-      const rows = [];
+      const chronoRows = [];
 
       for (const entry of TIMELINE) {
         let rowHasChange = false;
@@ -909,14 +909,14 @@
         }
 
         if (!onlyChanged || rowHasChange) {
-          rows.push({
+          chronoRows.push({
             time: entry.time,
             cells: cellViewMap
           });
         }
       }
 
-      return rows;
+      return chronoRows.reverse();
     }
 
     function renderTeamHeader(team) {
@@ -981,7 +981,7 @@
         <article class="table-card">
           <div class="card-banner">
             <span class="card-banner-title">バトルチーム 時系列推移 ${group.shortLabel}</span>
-            <span class="card-banner-meta">${group.label}・最新総戦力順</span>
+            <span class="card-banner-meta">${group.label}・最新総戦力順（最新が上）</span>
           </div>
           <div class="table-scroll">
             <table>
@@ -1022,7 +1022,7 @@
         <article class="table-card">
           <div class="card-banner">
             <span class="card-banner-title">バトルチーム 時系列推移（全13チーム一覧）</span>
-            <span class="card-banner-meta">左端の時刻列固定・横スクロール対応</span>
+            <span class="card-banner-meta">最新が上・左端の時刻列固定・横スクロール対応</span>
           </div>
           <div class="table-scroll">
             <table class="full-table">
