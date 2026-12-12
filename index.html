@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>S4 バトルチーム 時系列推移</title>
+  <link rel="icon" type="image/png" href="www_favicon_64.png" />
+  <link rel="apple-touch-icon" href="www_favicon_64.png" />
   <style>
     :root {
       --bg-body: #0b1120;
@@ -521,7 +523,6 @@
       }
     ];
 
-    // Keys match team rank (1..13). Values are [totalPower, memberCount] or null.
     const TIMELINE = [
       {
         time: "01:08",
@@ -783,9 +784,9 @@
     ];
 
     const state = {
-      mode: "grouped",       // "grouped" | "all"
-      onlyChanged: true,     // true | false
-      selectedGroup: "all"   // "all" | "1" | "2" | "3" | "4"
+      mode: "grouped",
+      onlyChanged: true,
+      selectedGroup: "all"
     };
 
     function getGroups() {
@@ -808,7 +809,6 @@
       return groups;
     }
 
-    // For a given set of teams, compute row display and highlight status
     function buildRowsForTeams(groupTeams, onlyChanged) {
       let prevKnownByRank = {};
       const rows = [];
